@@ -23,6 +23,8 @@ def sample(frame:int,start_frame:int,end_frame:int,motion:str="track",strength:f
         z=1.0; x=(u*2-1)*0.22*s; y=0.0
     elif motion=="orbit":
         z=1.0+0.05*s*math.sin(math.pi*u); x=0.12*s*math.sin(2*math.pi*u); y=0.04*s*math.cos(2*math.pi*u)
+    elif motion=="whip":
+        x=(1-2*u)*0.45*s; y=0.04*s*math.sin(u*math.pi); z=1.08*s
     elif motion=="impact_shake":
         z=1.05*s/1.0; x=0.035*s*math.sin(frame*2.7); y=0.025*s*math.cos(frame*3.1)
     else:
