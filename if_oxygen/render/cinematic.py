@@ -140,7 +140,7 @@ def render(duration=8.0, output="build/IF-OXYGEN-60FPS-DEMO.mp4", cues=None, scr
         cx=W*(.46+travel)+cs.x*W*.55
         cy=H*(.76-(.13 if beat.kind in {"jump","fly"} else 0)+cs.y*.3)
         scale=1.05*cs.zoom
-        _stick(frame,cx,cy,scale,action_map.get(beat.kind,"idle"),local,t*1.0,1)
+        _stick(frame,cx,cy,scale,action_map.get(beat.kind,"idle"),local,1)
         # Motion trails and impact debris.
         if beat.kind in {"run","sprint"}:
             for k in range(4):
