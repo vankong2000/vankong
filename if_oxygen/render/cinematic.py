@@ -84,8 +84,8 @@ def _bg(frame,t,environment="world"):
     haze=np.zeros_like(frame); haze[:]=(150,165,170)
     alpha=np.zeros((H,W),np.float32); alpha[gy-90:gy,:]=np.linspace(.12,0,90)[:,None]
     frame[gy-90:gy]=np.clip(
-        frame[gy-90:gy].astype(np.float32)*(1-alpha[gy-90:gy,None,:])+
-        haze[gy-90:gy].astype(np.float32)*alpha[gy-90:gy,None,:],0,255
+        frame[gy-90:gy].astype(np.float32)*(1-alpha[gy-90:gy,:,None])+
+        haze[gy-90:gy].astype(np.float32)*alpha[gy-90:gy,:,None],0,255
     ).astype(np.uint8)
 
 def _prop(frame,kind,x,y,s=1.0):
