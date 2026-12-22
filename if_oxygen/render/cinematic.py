@@ -66,7 +66,7 @@ def _prop(frame,kind,x,y,s=1.0):
         cv2.rectangle(frame,(x-170*s,y-18*s),(x+170*s,y),(72,84,98),-1)
         cv2.line(frame,(x-170*s,y-18*s),(x+170*s,y-18*s),(170,190,205),5)
     elif kind=="tree":
-        cv2.rectangle(frame,(x-13*s,y-10*s),(x+13*s,y+145*s),(74,53,39),-1)
+        cv2.rectangle(frame,(int(x-13*s),int(y-10*s)),(int(x+13*s),int(y+145*s)),(74,53,39),-1)
         for dx,dy,r in [(0,-20,66),(-42,10,43),(42,12,45)]:
             cv2.circle(frame,(int(x+dx*s),int(y+dy*s)),int(r*s),(43,91,58),-1,cv2.LINE_AA)
     elif kind=="explosion":
