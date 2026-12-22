@@ -4,7 +4,7 @@ import re
 from .timeline import sec_to_frame
 
 BEAT_RULES=[
- ("impact",r"explod|explosion|impact|crash|shake|shakes|collapse|building.*(shake|fall)|دمار|انفجار|انفج|اصطدم|ضرب|ينهار|اهتز"),
+ ("impact",r"explod|explos|impact|crash|shake|shakes|collapse|building.*(shake|fall)|دمار|انفجار|انفج|اصطدم|ضرب|ينهار|اهتز"),
  ("jump",r"jump|jumps|jumping|قفز|يقفز"),
  ("fall",r"fall|falls|falling|drop|drops|gravity|سقط|يسقط|وقع|جاذبية"),
  ("sprint",r"sprint|اندفع|ينطلق بسرعة"),
@@ -45,7 +45,7 @@ def classify(text:str)->str:
 
 def direct(script:str,duration:float,fps:int=60)->ShotPlan:
     total=max(1,sec_to_frame(float(duration),fps))
-    lines=[x.strip() for x in re.split(r"[\n.!؟?]+",script or "") if x.strip()]
+    lines=[x.strip() for x in re.split(r"[.!؟?]+|\\n+",script or "") if x.strip()]
     if not lines: lines=["establish","action","reaction","impact","resolve"]
     n=min(len(lines),max(1,round(float(duration)*1.0)))
     step=total//n; rem=total%n; start=0; beats=[]
