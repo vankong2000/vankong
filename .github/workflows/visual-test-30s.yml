@@ -3,7 +3,7 @@ on:
   push:
     paths:
       - "if_oxygen/**"
-      - "tools/build_visual_test.py"
+      - "tools/visual_render_30s.py"
       - ".github/workflows/visual-test-30s.yml"
   workflow_dispatch:
 jobs:
@@ -19,7 +19,7 @@ jobs:
       - name: Install engine
         run: pip install -e .
       - name: Render 30s silent visual test
-        run: python tools/build_visual_test.py
+        run: python tools/visual_render_30s.py
       - name: Validate delivery video
         run: |
           ffprobe -v error -select_streams v:0             -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt             -of default=nw=1 build/visual-test-30s.mp4
