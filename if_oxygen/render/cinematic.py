@@ -16,40 +16,75 @@ def _gradient(frame, top, bottom):
         u=y/(H-1); frame[y,:]=(np.array(top)*(1-u)+np.array(bottom)*u).astype(np.uint8)
 
 def _bg(frame,t,environment="world"):
-    if environment=="space":
-        _gradient(frame,(5,8,24),(24,18,42))
-        for i in range(230):
+    """Layered illustrated sets with atmospheric depth, perspective and surface detail."""
+    palettes={
+      "space":((3,6,19),(25,19,43),(15,23,43)),
+      "night":((5,10,25),(24,34,57),(13,21,39)),
+      "city":((49,83,119),(150,169,177),(35,45,55)),
+      "laboratory":((9,22,34),(43,70,79),(18,36,43)),
+      "world":((40,83,127),(166,194,205),(43,57,54))}
+    top,bottom,ground=palettes.get(environment,palettes["world"])
+    yy=np.linspace(0,1,H,dtype=np.float32)[:,None,None]
+    grad=np.array(top,dtype=np.float32)[None,None,:]*(1-yy)+np.array(bottom,dtype=np.float32)[None,None,:]*yy
+    frame[:]=np.broadcast_to(grad,(H,W,3)).astype(np.uint8)
+    # Distant atmospheric silhouettes and layered architecture.
+    if environment in ("city","night","laboratory"):
+        rng=np.random.default_rng(19 if environment=="city" else 27)
+        base=int(H*.76)
+        for layer,(color,scale,alpha) in enumerate([((31,43,57),.72,.45),((22,32,44),1,.75)]):
+            x=-30
+            while x<W:
+                bw=int(rng.integers(90,190)*scale); bh=int(rng.integers(170,430)*scale)
+                y=base-bh
+                cv2.rectangle(frame,(x,y),(x+bw,base),color,-1)
+                if layer:
+                    for wy in range(y+22,base-18,34):
+                        for wx in range(x+14,x+bw-10,27):
+                            if rng.random()>.28:
+                                cv2.rectangle(frame,(wx,wy),(wx+8,wy+13),(75,111,127),-1)
+                x+=bw+int(rng.integers(8,25))
+        if environment=="laboratory":
+            for x in range(90,W,300):
+                cv2.rectangle(frame,(x,115),(x+205,760),(27,57,69),-1)
+                cv2.rectangle(frame,(x+12,135),(x+193,730),(35,79,91),3)
+                cv2.line(frame,(x+18,190),(x+188,190),(42,173,190),4,cv2.LINE_AA)
+                cv2.circle(frame,(x+105,420),53,(31,115,132),3,cv2.LINE_AA)
+    elif environment=="space":
+        for i in range(310):
             x=(i*137+31)%W; y=(i*83+17)%int(H*.82)
-            cv2.circle(frame,(x,y),1+(i%3==0),(190,205,235),-1,cv2.LINE_AA)
-        cv2.ellipse(frame,(int(W*.78),int(H*.58)),(190,54),-12,0,360,(55,72,125),3,cv2.LINE_AA)
-    elif environment=="night":
-        _gradient(frame,(7,13,34),(34,42,65))
-        for i in range(14):
-            x=i*155+30; h=170+(i*71)%260
-            cv2.rectangle(frame,(x,H*.76-h),(x+105,H*.76),(20,28,48),-1)
-            for yy in range(int(H*.76-h+22),int(H*.76-15),34):
-                for xx in range(x+15,x+95,27): cv2.rectangle(frame,(xx,yy),(xx+9,yy+14),(105,133,164),-1)
-    elif environment=="city":
-        _gradient(frame,(82,139,190),(210,220,225))
-        for i in range(11):
-            x=i*190-30; h=180+(i*47)%310
-            cv2.rectangle(frame,(x,int(H*.76-h)),(x+145,int(H*.76)),(93,108,121),-1)
-            for yy in range(int(H*.76-h+20),int(H*.76-15),42):
-                for xx in range(x+18,x+130,34): cv2.rectangle(frame,(xx,yy),(xx+13,yy+18),(205,190,135),-1)
-    elif environment=="laboratory":
-        _gradient(frame,(22,40,58),(68,93,105))
-        for x in range(100,W,320):
-            cv2.rectangle(frame,(x,130),(x+210,760),(35,68,78),5)
-            cv2.line(frame,(x,180),(x+210,180),(60,205,215),5)
-            cv2.circle(frame,(x+105,410),48,(35,145,155),4)
+            cv2.circle(frame,(x,y),1+(i%5==0),(150,174,207),-1,cv2.LINE_AA)
+        cv2.ellipse(frame,(int(W*.79),int(H*.55)),(240,76),-15,0,360,(50,68,111),5,cv2.LINE_AA)
+        cv2.circle(frame,(int(W*.79),int(H*.55)),145,(44,57,91),-1,cv2.LINE_AA)
+        cv2.circle(frame,(int(W*.75),int(H*.51)),145,(62,79,119),-1,cv2.LINE_AA)
     else:
-        _gradient(frame,(64,119,177),(196,218,229))
-        cv2.circle(frame,(int(W*.82),int(H*.16)),68,(235,220,165),-1,cv2.LINE_AA)
-        for x,y,sz in [(260,240,1.0),(800,175,.8),(1420,260,1.2)]:
-            for dx,dy,r in [(-45,12,42),(0,-5,55),(55,10,38)]:
-                cv2.circle(frame,(int(x+dx*sz),int(y+dy*sz)),int(r*sz),(238,244,247),-1,cv2.LINE_AA)
-    cv2.rectangle(frame,(0,int(H*.78)),(W,H),(42,54,49),-1)
-    cv2.line(frame,(0,int(H*.78)),(W,int(H*.78)),(170,180,170),3,cv2.LINE_AA)
+        # Distant mountain ridges, atmospheric haze and cloud banks.
+        for layer,(col,amp,base) in enumerate([((104,132,147),95,610),((66,94,105),125,700)]):
+            pts=[(0,H)]
+            for x in range(0,W+80,80):
+                y=base+int(amp*math.sin(x*.003+layer*1.7)+amp*.35*math.sin(x*.009))
+                pts.append((x,y))
+            pts.append((W,H))
+            cv2.fillPoly(frame,[np.array(pts,np.int32)],col)
+        if environment=="world":
+            cv2.circle(frame,(int(W*.82),int(H*.17)),67,(226,213,174),-1,cv2.LINE_AA)
+            for x,y,s in [(260,240,1),(800,175,.8),(1420,260,1.2)]:
+                for dx,dy,r in [(-45,12,42),(0,-5,55),(55,10,38)]:
+                    cv2.circle(frame,(int(x+dx*s),int(y+dy*s)),int(r*s),(220,232,235),-1,cv2.LINE_AA)
+    # Perspective ground plane with converging seams and textured detail.
+    gy=int(H*.78)
+    cv2.rectangle(frame,(0,gy),(W,H),ground,-1)
+    cv2.line(frame,(0,gy),(W,gy),(153,166,160),3,cv2.LINE_AA)
+    van=(W//2,gy)
+    for x in range(-W,W*2,180):
+        cv2.line(frame,van,(x,H),(57,70,67),2,cv2.LINE_AA)
+    for k in range(1,7):
+        y=int(gy+(H-gy)*(k/7)**1.7)
+        cv2.line(frame,(0,y),(W,y),(51,63,59),2,cv2.LINE_AA)
+    # Atmospheric haze at the horizon.
+    haze=np.zeros_like(frame); haze[:]=(150,165,170)
+    alpha=np.zeros((H,W),np.float32); alpha[gy-90:gy,:]=np.linspace(.12,0,90)[:,None]
+    cv2.addWeighted(frame,1,haze,0,0,frame)
+    frame[gy-90:gy]=np.clip(frame[gy-90:gy].astype(np.float32)*(1-alpha[gy-90:gy])+haze[gy-90:gy].astype(np.float32)*alpha[gy-90:gy],0,255).astype(np.uint8)
 
 def _prop(frame,kind,x,y,s=1.0):
     x,y=int(x),int(y); s=float(s)
@@ -81,14 +116,28 @@ def _prop(frame,kind,x,y,s=1.0):
 def _stick(frame,cx,cy,scale,action,t,facing=1):
     p=pose(action,t,scale,facing)
     def P(v): return (int(cx+v[0]*300),int(cy-v[1]*300))
-    # soft contact shadow
-    cv2.ellipse(frame,(int(cx),int(cy+18*scale)),(int(72*scale),int(13*scale)),0,0,360,(24,29,28),-1,cv2.LINE_AA)
-    # articulated limbs, thicker torso and clean round joints
-    for a,b,width in [(p.hip,p.foot_l,17),(p.hip,p.foot_r,17),(p.shoulder,p.hand_l,15),(p.shoulder,p.hand_r,15),(p.shoulder,p.hip,21)]:
-        cv2.line(frame,P(a),P(b),INK,width,cv2.LINE_AA)
-        cv2.circle(frame,P(a),width//2,INK,-1,cv2.LINE_AA)
-        cv2.circle(frame,P(b),width//2,INK,-1,cv2.LINE_AA)
-    cv2.circle(frame,P(p.head),int(36*scale),INK,-1,cv2.LINE_AA)
+    # Elbows and knees create readable articulated anatomy rather than single straight limbs.
+    sh,hip=P(p.shoulder),P(p.hip)
+    hl,hr=P(p.hand_l),P(p.hand_r); fl,fr=P(p.foot_l),P(p.foot_r)
+    def joint(a,b,r):
+        cv2.circle(frame,a,r,INK,-1,cv2.LINE_AA); cv2.circle(frame,b,r,INK,-1,cv2.LINE_AA)
+    def limb(a,b,width):
+        cv2.line(frame,a,b,INK,width,cv2.LINE_AA); joint(a,b,max(5,width//2))
+    cv2.ellipse(frame,(int(cx),int(cy+20*scale)),(int(84*scale),int(16*scale)),0,0,360,(12,17,18),-1,cv2.LINE_AA)
+    # Elbow interpolation follows the hand direction with a natural outward bend.
+    def elbow(a,b,side,arm=True):
+        dx=b[0]-a[0]; dy=b[1]-a[1]
+        return (int(a[0]+dx*.52+side*(abs(dy)*.16+10*scale)),int(a[1]+dy*.52))
+    el=elbow(sh,hl,-1); er=elbow(sh,hr,1)
+    kl=(int(hip[0]+(fl[0]-hip[0])*.52-9*scale),int(hip[1]+(fl[1]-hip[1])*.52))
+    kr=(int(hip[0]+(fr[0]-hip[0])*.52+9*scale),int(hip[1]+(fr[1]-hip[1])*.52))
+    limb(hip,kl,19); limb(kl,fl,16); limb(hip,kr,19); limb(kr,fr,16)
+    limb(sh,el,15); limb(el,hl,13); limb(sh,er,15); limb(er,hr,13)
+    limb(sh,hip,23)
+    head=P(p.head)
+    cv2.circle(frame,head,int(38*scale),INK,-1,cv2.LINE_AA)
+    # Fine rim highlight separates the silhouette from dark environments.
+    cv2.circle(frame,head,int(38*scale)+2,(48,55,63),2,cv2.LINE_AA)
 
 def _subtitle(frame,cues,t):
     cue=cue_at(cues,t)
