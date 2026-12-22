@@ -163,8 +163,9 @@ def main():
     if hasattr(scene,"eevee") and hasattr(scene.eevee,"taa_render_samples"): scene.eevee.taa_render_samples=16
     scene.render.resolution_x=W; scene.render.resolution_y=H; scene.render.resolution_percentage=100
     scene.render.fps=FPS; scene.frame_start=1; scene.frame_end=frames
-    scene.render.image_settings.file_format="FFMPEG"; scene.render.ffmpeg.format="MPEG4"; scene.render.ffmpeg.codec="H264"; scene.render.ffmpeg.constant_rate_factor="HIGH"; scene.render.ffmpeg.ffmpeg_preset="GOOD"
-    scene.render.filepath=os.path.abspath(out); scene.render.use_file_extension=True
+    scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGB"
+    frames_dir=os.path.abspath(os.path.join(os.path.dirname(out),"frames")); os.makedirs(frames_dir,exist_ok=True)
+    scene.render.filepath=os.path.join(frames_dir,"frame_"); scene.render.use_file_extension=True
     scene.view_settings.view_transform="AgX"
     scene.world.color=(.015,.02,.04)
     add_environment(); box,device,core,ring=add_props(); rig=make_character(); lighting_camera(scene)
@@ -192,6 +193,6 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(out)),exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out)+".blend")
     bpy.ops.render.render(animation=True)
-    print("BLENDER_RENDER_COMPLETE",os.path.abspath(out),frames,FPS)
+    print("BLENDER_RENDER_COMPLETE",frames_dir,frames,FPS)
 
 if __name__=="__main__": main()
