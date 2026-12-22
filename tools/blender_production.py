@@ -185,10 +185,6 @@ def main():
     bpy.ops.object.light_add(type="POINT",location=(2.8,-.2,1.8)); flash=bpy.context.object; flash.data.energy=0
     for fr,power in [(1,0),(int(frames*.88),0),(int(frames*.88)+2,2400),(int(frames*.88)+12,0)]:
         flash.data.energy=power; flash.data.keyframe_insert(data_path="energy",frame=fr)
-    for obj in bpy.data.objects:
-        if obj.animation_data and obj.animation_data.action:
-            for fc in obj.animation_data.action.fcurves:
-                for kp in fc.keyframe_points: kp.interpolation="BEZIER"
     scene.frame_set(1)
     os.makedirs(os.path.dirname(os.path.abspath(out)),exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out)+".blend")
