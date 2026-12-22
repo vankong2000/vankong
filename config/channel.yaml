@@ -1,14 +1,21 @@
 channel: IF OXYGEN
+identity:
+  character: black_stickman
+  palette: black_character_with_colorful_world
 video:
   width: 1920
   height: 1080
   fps: 60
   codec: h264
-identity:
-  character: stickman
-  character_color: black
-  style: cinematic_2_5d
-timeline:
+  audio: aac
+timing:
   master: voiceover_or_srt
-  frame_quantized: true
-  avoid_cumulative_drift: true
+  quantize_frames: true
+cinematic:
+  camera: [push, pull, pan, tracking, impact_shake]
+  environments: [world, night, space]
+  props: [box, rock, tree, cloud, sun, platform, planet, explosion, starfield]
+  subtitle_max_chars: 42
+qa:
+  require_fps: 60
+  require_resolution: 1920x1080

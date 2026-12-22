@@ -1,27 +1,30 @@
-# IF OXYGEN — 60FPS Production Engine
+# IF OXYGEN — WHAT IF? Production Engine
 
-Production foundation for IF OXYGEN WHAT IF videos.
+A deterministic 60FPS production engine for IF OXYGEN's black-Stickman WHAT IF? videos.
 
-## Target
-- 1920x1080
-- 60 FPS
-- Black Stickman identity
-- Voiceover/SRT master timeline
-- Frame-quantized shots with no cumulative timing drift
-- Cinematic camera motion and layered 2.5D environments
-- Blender-ready backend configuration
-- Automated media QA
+## One command
+```bash
+pip install -e .
+python tools/render_episode.py --srt examples/episode.srt --output build/episode.mp4
+```
 
-## Pipeline
-Input script + SRT/voiceover -> timeline -> shot plan -> render -> subtitles/audio -> QA -> final H.264/AAC.
+## Design
+Narration/SRT -> frame-quantized timeline -> cinematic planner -> procedural Stickman/props/effects -> subtitles -> H.264 render -> QA/audio mux.
 
-## Source layout
-- config/ channel configuration
-- docs/ architecture, specification and style bible
-- if_oxygen/ timeline, planner, renderer and QA
-- tools/ Blender configuration
-- tests/ regression tests
-- examples/ episode inputs
+The black Stickman is the identity anchor. Color belongs to the world, props and effects.
 
-## Rendering
-The repository contains the deterministic engine foundation and Blender configuration. Optional heavyweight render dependencies are intentionally not vendored.
+## Production layers
+- procedural rig and actions
+- cinematic camera language
+- environment/prop library
+- impact/action effects
+- readable subtitle layer
+- SRT timing
+- audio mux utilities
+- deterministic QA
+- GitHub Actions CI/demo render
+
+## Quality target
+1920x1080, 60fps, stable timing, no cumulative frame drift, repeatable renders.
+
+Reference-video matching is implemented as a style system rather than hard-coded footage: beat structure, camera grammar, character identity, environmental color, action intensity and subtitle behavior can evolve without rewriting the pipeline.
