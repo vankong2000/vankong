@@ -4,9 +4,11 @@ from .director import direct
 from .srt import parse_srt, duration
 from .render.cinematic import render
 
-def build(script_text="", srt_text="", output="build/episode.mp4", audio=None):
+def build(script_text="", srt_text="", output="build/episode.mp4", audio=None, duration_seconds=None):
     cues=parse_srt(srt_text) if srt_text.strip() else []
-    seconds=duration(cues) if cues else 8.0
+    seconds=float(duration_seconds) if duration_seconds is not None else (duration(cues) if cues else 8.0)
+    if seconds <= 0:
+        raise ValueError("duration_seconds must be positive")
     plan=direct(script_text,seconds,60)
     out=Path(output)
     out.parent.mkdir(parents=True,exist_ok=True)
