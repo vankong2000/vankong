@@ -192,3 +192,5 @@ def main():
     print("BLENDER_RENDER_COMPLETE",frames_dir,frames,FPS)
 
 if __name__=="__main__": main()
+
+# Production validation trigger: exercise the complete Blender scene, animation, lighting, camera, and render pipeline.
