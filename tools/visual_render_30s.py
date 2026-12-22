@@ -17,7 +17,7 @@ The machine explodes with impact and the Stickman resolves the scene."""
 def main():
     out="build/visual-test-30s.mp4"
     Path("build").mkdir(exist_ok=True)
-    build(script_text=SCRIPT, srt_text="", audio=None, output=out)
+    build(script_text=SCRIPT, srt_text="", audio=None, output=out, duration_seconds=30.0)
     print(out)
 
 if __name__=="__main__":
