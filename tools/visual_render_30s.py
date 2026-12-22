@@ -22,3 +22,5 @@ def main():
 
 if __name__=="__main__":
     main()
+
+# CI validation trigger: render the complete silent 30-second delivery.
