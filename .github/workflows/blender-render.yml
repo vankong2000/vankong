@@ -1,0 +1,36 @@
+name: IF OXYGEN True 3D Blender Render
+on:
+  push:
+    paths:
+      - "tools/blender_production.py"
+      - ".github/workflows/blender-render.yml"
+  workflow_dispatch:
+jobs:
+  blender-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+      - name: Render true 3D 30-second production test
+        run: |
+          mkdir -p build
+          blender -b --python tools/blender_production.py -- --output build/if-oxygen-blender-3d.mp4 --seconds 30
+      - name: Validate 3D delivery
+        run: |
+          test -s build/if-oxygen-blender-3d.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt -of default=nw=1 build/if-oxygen-blender-3d.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 build/if-oxygen-blender-3d.mp4)" = "h264"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 build/if-oxygen-blender-3d.mp4)" = "1920"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 build/if-oxygen-blender-3d.mp4)" = "1080"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 build/if-oxygen-blender-3d.mp4)" = "60/1"
+          python -c "import subprocess; d=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','build/if-oxygen-blender-3d.mp4'])); assert 29.9 <= d <= 30.1, d"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: if-oxygen-true-3d-blender
+          path: |
+            build/if-oxygen-blender-3d.mp4
+            build/if-oxygen-blender-3d.mp4.blend
