@@ -7,9 +7,20 @@ BEAT_RULES=[
  ("impact",r"explod|explosion|impact|crash|hit|دمار|انفجار|انفج|اصطدم|ضرب"),
  ("jump",r"jump|قفز|يقفز"),
  ("fall",r"fall|سقط|يسقط|وقع"),
+ ("sprint",r"sprint|اندفع|ينطلق بسرعة"),
  ("run",r"run|runs|running|يجري|يركض"),
- ("reaction",r"fear|surpris|react|خاف|خوف|تفاج|رد"),
+ ("walk",r"walk|يمشي|يسير"),
+ ("dodge",r"dodge|يتفادى|تفادى"),
+ ("throw",r"throw|يرمي|رمي"),
+ ("catch",r"catch|يمسك|يلتقط"),
+ ("push",r"push|يدفع|دفع"),
+ ("climb",r"climb|يتسلق|تسلق"),
+ ("crawl",r"crawl|يزحف|زحف"),
+ ("fly",r"fly|flies|يطير|تحليق"),
+ ("fight",r"fight|يقاتل|قتال"),
  ("look",r"see|look|يشوف|يرى|ينظر"),
+ ("reaction",r"fear|surpris|react|خاف|خوف|تفاج|رد"),
+ ("device",r"device|machine|robot|computer|جهاز|آلة|روبوت|كمبيوتر"),
 ]
 @dataclass(frozen=True)
 class Beat:
@@ -40,7 +51,10 @@ def direct(script:str,duration:float,fps:int=60)->ShotPlan:
   length=step+(1 if i<rem else 0); end=start+length
   beats.append(Beat(start,end,classify(lines[i]),lines[i])); start=end
  camera=[]; layers=[]; effects=[]
- motions={"establish":"track","run":"pan","jump":"push_in","fall":"pull_out","reaction":"push_in","look":"pan","impact":"impact_shake","resolve":"pull_out"}
+ motions={"establish":"track","run":"pan","walk":"pan","sprint":"pan","jump":"push_in","fall":"pull_out",
+          "reaction":"push_in","look":"pan","impact":"impact_shake","resolve":"pull_out","dodge":"whip",
+          "throw":"push_in","catch":"pull_out","push":"impact_shake","climb":"pull_out","crawl":"track",
+          "fly":"orbit","fight":"impact_shake","device":"orbit"}
  for b in beats:
   camera.append({"start_frame":b.start_frame,"end_frame":b.end_frame,"motion":motions.get(b.kind,"track")})
   layers.append({"start_frame":b.start_frame,"end_frame":b.end_frame,"environment":"world","foreground":True,"atmosphere":0.7})
