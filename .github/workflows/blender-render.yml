@@ -20,7 +20,7 @@ jobs:
           mkdir -p build
           blender -b --python tools/blender_production.py -- --output build/if-oxygen-blender-3d.mp4 --seconds 30
           test -n "$(find build/frames -maxdepth 1 -name 'frame_*.png' -print -quit)"
-          ffmpeg -y -framerate 60 -i build/frames/frame_%04d.png -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 60 -movflags +faststart build/if-oxygen-blender-3d.mp4
+          ffmpeg -y -framerate 60 -i build/frames/frame_%04d.png -c:v libx264 -preset medium -crf 18 -vf scale=1920:1080:flags=lanczos -pix_fmt yuv420p -r 60 -movflags +faststart build/if-oxygen-blender-3d.mp4
       - name: Validate 3D delivery
         run: |
           test -s build/if-oxygen-blender-3d.mp4
