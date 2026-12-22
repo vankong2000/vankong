@@ -4,8 +4,13 @@ from dataclasses import dataclass
 
 @dataclass
 class Pose:
-    head=(0.0,0.0); shoulder=(0.0,0.0); hip=(0.0,0.0)
-    hand_l=(0.0,0.0); hand_r=(0.0,0.0); foot_l=(0.0,0.0); foot_r=(0.0,0.0)
+    head: tuple[float,float]
+    shoulder: tuple[float,float]
+    hip: tuple[float,float]
+    hand_l: tuple[float,float]
+    hand_r: tuple[float,float]
+    foot_l: tuple[float,float]
+    foot_r: tuple[float,float]
 
 def pose(action, t, scale=1.0, facing=1):
     s=float(scale); w=facing; t=float(t)
