@@ -1,0 +1,14 @@
+channel: IF OXYGEN
+video:
+  width: 1920
+  height: 1080
+  fps: 60
+  codec: h264
+identity:
+  character: stickman
+  character_color: black
+  style: cinematic_2_5d
+timeline:
+  master: voiceover_or_srt
+  frame_quantized: true
+  avoid_cumulative_drift: true
