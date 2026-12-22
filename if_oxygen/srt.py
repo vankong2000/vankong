@@ -14,7 +14,7 @@ def _time(s):
  return h*3600+mi*60+se+ms/1000
 def parse_srt(text):
  if not text or not text.strip(): return []
- normalized=text.replace("\r\n","\n").replace("\r","\n").strip()
+ normalized=text.replace("\\\\n","\n").replace("\\r\\n","\n").replace("\\r","\n").replace("\r\n","\n").replace("\r","\n").strip()
  blocks=re.split(r"\n\s*\n",normalized)
  out=[]
  for b in blocks:
