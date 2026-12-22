@@ -63,8 +63,8 @@ def _prop(frame,kind,x,y,s=1.0):
         cv2.ellipse(frame,(x,y),(int(65*s),int(36*s)),-8,0,360,(76,80,85),-1,cv2.LINE_AA)
         cv2.line(frame,(x-30,y-8),(x+5,y-26),(130,135,139),4,cv2.LINE_AA)
     elif kind=="platform":
-        cv2.rectangle(frame,(x-170*s,y-18*s),(x+170*s,y),(72,84,98),-1)
-        cv2.line(frame,(x-170*s,y-18*s),(x+170*s,y-18*s),(170,190,205),5)
+        cv2.rectangle(frame,(int(x-170*s),int(y-18*s)),(int(x+170*s),y),(72,84,98),-1)
+        cv2.line(frame,(int(x-170*s),int(y-18*s)),(int(x+170*s),int(y-18*s)),(170,190,205),5)
     elif kind=="tree":
         cv2.rectangle(frame,(int(x-13*s),int(y-10*s)),(int(x+13*s),int(y+145*s)),(74,53,39),-1)
         for dx,dy,r in [(0,-20,66),(-42,10,43),(42,12,45)]:
