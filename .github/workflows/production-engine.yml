@@ -1,0 +1,32 @@
+name: IF OXYGEN Production Engine
+on:
+  push:
+    paths:
+      - "if_oxygen/**"
+      - "tools/build_episode.py"
+      - "tests/**"
+      - "config/style_profile.yaml"
+      - ".github/workflows/production-engine.yml"
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt pytest
+      - run: pytest -q
+  smoke-render:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt
+      - run: python tools/build_episode.py --script examples/episode.txt --srt examples/episode.srt --output build/if-oxygen-smoke.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: if-oxygen-smoke-render
+          path: build/if-oxygen-smoke.mp4
