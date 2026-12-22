@@ -160,8 +160,8 @@ def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     scene=bpy.context.scene
     scene.render.engine="BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
-    if hasattr(scene,"eevee") and hasattr(scene.eevee,"taa_render_samples"): scene.eevee.taa_render_samples=16
-    scene.render.resolution_x=W; scene.render.resolution_y=H; scene.render.resolution_percentage=100
+    if hasattr(scene,"eevee") and hasattr(scene.eevee,"taa_render_samples"): scene.eevee.taa_render_samples=8
+    scene.render.resolution_x=W; scene.render.resolution_y=H; scene.render.resolution_percentage=67
     scene.render.fps=FPS; scene.frame_start=1; scene.frame_end=frames
     scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGB"
     frames_dir=os.path.abspath(os.path.join(os.path.dirname(out),"frames")); os.makedirs(frames_dir,exist_ok=True)
