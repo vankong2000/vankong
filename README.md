@@ -8,6 +8,37 @@ pip install -e .
 python tools/render_episode.py --srt examples/episode.srt --output build/episode.mp4
 ```
 
+## Full installation (local machine)
+
+The repository stores the engine source; GitHub does not install software onto your PC automatically. Install it on your machine with the matching setup script:
+
+**Ubuntu / Debian**
+```bash
+git clone https://github.com/vankong2000/vankong.git
+cd vankong
+bash scripts/setup_ubuntu.sh
+```
+
+**Windows 10/11 (PowerShell)**
+```powershell
+git clone https://github.com/vankong2000/vankong.git
+cd vankong
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\setup_windows.ps1
+```
+
+The setup scripts create an isolated `.venv`, install the Python package and dependencies (NumPy, OpenCV, PyYAML, pytest), install/check FFmpeg and Blender where supported, and run the test suite. Verify later with:
+```bash
+python scripts/verify_install.py
+```
+
+To render using the Python preview engine after activating the environment:
+```bash
+python tools/build_episode.py --script examples/episode.txt --srt examples/episode.srt --output build/episode.mp4
+```
+
+**Important:** Blender and FFmpeg are system applications, not Python packages. On Windows, if winget cannot install them, install them separately and ensure their executables are on PATH. The setup script does not install anything into your GitHub account or a phone.
+
 ## Design
 Narration/SRT -> frame-quantized timeline -> cinematic planner -> procedural Stickman/props/effects -> subtitles -> H.264 render -> QA/audio mux.
 
