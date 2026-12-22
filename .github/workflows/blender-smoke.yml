@@ -1,0 +1,37 @@
+name: IF OXYGEN Blender 3D Smoke Render
+on:
+  push:
+    paths:
+      - "tools/blender_production.py"
+      - ".github/workflows/blender-smoke.yml"
+  workflow_dispatch:
+jobs:
+  blender-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libxrender1 libxi6 libxkbcommon0 libsm6
+      - name: Render 8-second true 3D validation
+        run: |
+          mkdir -p build
+          blender -b --python tools/blender_production.py -- --output build/if-oxygen-blender-smoke.mp4 --seconds 8
+          test -n "$(find build/frames -maxdepth 1 -name 'frame_*.png' -print -quit)"
+          ffmpeg -y -framerate 30 -i build/frames/frame_%04d.png -vf minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir,scale=1920:1080:flags=lanczos -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 60 -movflags +faststart build/if-oxygen-blender-smoke.mp4
+      - name: Validate true 3D smoke output
+        run: |
+          test -s build/if-oxygen-blender-smoke.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 build/if-oxygen-blender-smoke.mp4)" = "h264"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 build/if-oxygen-blender-smoke.mp4)" = "1920"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 build/if-oxygen-blender-smoke.mp4)" = "1080"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 build/if-oxygen-blender-smoke.mp4)" = "60/1"
+          python -c "import subprocess; d=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','build/if-oxygen-blender-smoke.mp4'])); assert 7.9 <= d <= 8.1, d"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: if-oxygen-blender-3d-smoke
+          path: |
+            build/if-oxygen-blender-smoke.mp4
+            build/if-oxygen-blender-smoke.mp4.blend
