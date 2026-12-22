@@ -21,7 +21,7 @@ def _bg(frame,t,environment="world"):
         for i in range(230):
             x=(i*137+31)%W; y=(i*83+17)%int(H*.82)
             cv2.circle(frame,(x,y),1+(i%3==0),(190,205,235),-1,cv2.LINE_AA)
-        cv2.ellipse(frame,(W*.78,H*.58),(190,54),-12,0,360,(55,72,125),3,cv2.LINE_AA)
+        cv2.ellipse(frame,(int(W*.78),int(H*.58)),(190,54),-12,0,360,(55,72,125),3,cv2.LINE_AA)
     elif environment=="night":
         _gradient(frame,(7,13,34),(34,42,65))
         for i in range(14):
@@ -33,7 +33,7 @@ def _bg(frame,t,environment="world"):
         _gradient(frame,(82,139,190),(210,220,225))
         for i in range(11):
             x=i*190-30; h=180+(i*47)%310
-            cv2.rectangle(frame,(x,H*.76-h),(x+145,H*.76),(93,108,121),-1)
+            cv2.rectangle(frame,(x,int(H*.76-h)),(x+145,int(H*.76)),(93,108,121),-1)
             for yy in range(int(H*.76-h+20),int(H*.76-15),42):
                 for xx in range(x+18,x+130,34): cv2.rectangle(frame,(xx,yy),(xx+13,yy+18),(205,190,135),-1)
     elif environment=="laboratory":
@@ -44,7 +44,7 @@ def _bg(frame,t,environment="world"):
             cv2.circle(frame,(x+105,410),48,(35,145,155),4)
     else:
         _gradient(frame,(64,119,177),(196,218,229))
-        cv2.circle(frame,(W*.82,H*.16),68,(235,220,165),-1,cv2.LINE_AA)
+        cv2.circle(frame,(int(W*.82),int(H*.16)),68,(235,220,165),-1,cv2.LINE_AA)
         for x,y,sz in [(260,240,1.0),(800,175,.8),(1420,260,1.2)]:
             for dx,dy,r in [(-45,12,42),(0,-5,55),(55,10,38)]:
                 cv2.circle(frame,(int(x+dx*sz),int(y+dy*sz)),int(r*sz),(238,244,247),-1,cv2.LINE_AA)
