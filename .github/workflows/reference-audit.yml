@@ -1,0 +1,24 @@
+name: IF OXYGEN Reference Audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "فيديو مرجعي1.mp4"
+      - "فيديو مرجعي2.mp4"
+      - "فيديو مرجعي3.mp4"
+      - "tools/reference_audit.py"
+      - "config/reference_videos.yaml"
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Audit references
+        run: python tools/reference_audit.py --out build/reference_audit
+      - name: Upload audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: if-oxygen-reference-audit
+          path: build/reference_audit

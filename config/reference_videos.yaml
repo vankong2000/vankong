@@ -1,0 +1,15 @@
+references:
+  - id: ref1
+    path: "فيديو مرجعي1.mp4"
+  - id: ref2
+    path: "فيديو مرجعي2.mp4"
+  - id: ref3
+    path: "فيديو مرجعي3.mp4"
+analysis:
+  sample_count: 24
+  target_fps: 60
+  target_resolution: "1920x1080"
+review:
+  canonical: true
+  cadence: "after every major engine change"
+  compare: [timing, shot_density, camera_motion, action_beats, environment_layers, effects, subtitles, character_motion, composition]
