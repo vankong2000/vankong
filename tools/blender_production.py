@@ -4,7 +4,7 @@ blender -b --python tools/blender_production.py -- --output build/if-oxygen-blen
 import bpy, math, sys, os
 from mathutils import Vector
 
-W,H,FPS=1920,1080,60
+W,H,FPS=1920,1080,30
 def args():
     a=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     out="build/if-oxygen-blender.mp4"; seconds=30.0
