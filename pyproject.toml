@@ -4,10 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "if-oxygen-engine"
-version = "0.3.0"
+version = "0.3.1"
 description = "60FPS WHAT IF video production engine"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.26", "opencv-python>=4.8", "PyYAML>=6.0"]
+
+[tool.setuptools.packages.find]
+include = ["if_oxygen*"]
 
 [project.scripts]
 if-oxygen = "if_oxygen.cli:main"
