@@ -28,3 +28,18 @@ The black Stickman is the identity anchor. Color belongs to the world, props and
 1920x1080, 60fps, stable timing, no cumulative frame drift, repeatable renders.
 
 Reference-video matching is implemented as a style system rather than hard-coded footage: beat structure, camera grammar, character identity, environmental color, action intensity and subtitle behavior can evolve without rewriting the pipeline.
+
+## True 3D Blender backend
+
+A separate, real 3D production backend is available for articulated Stickman scenes, modeled props, physically placed environments, cinematic lights and animated camera moves. It renders a lossless frame sequence in Blender and encodes the delivery with FFmpeg (H.264, 1080p, 60 FPS).
+
+Requirements: Blender 5.x and FFmpeg.
+
+Run a 30-second silent 3D validation render:
+```bash
+sudo apt-get install blender ffmpeg libegl1 libgl1 libxrender1 libxi6 libxkbcommon0 libsm6
+blender -b --python tools/blender_production.py -- --output build/if-oxygen-blender-3d.mp4 --seconds 30
+ffmpeg -y -framerate 60 -i build/frames/frame_%04d.png -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 60 -movflags +faststart build/if-oxygen-blender-3d.mp4
+```
+
+The automated workflow `.github/workflows/blender-render.yml` runs this pipeline and validates the resulting MP4. The existing OpenCV renderer remains the fast preview/QA backend; Blender is the higher-fidelity 3D backend.
