@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'tools/character_preview.py'
+      - 'render_all_preview.py'
       - '.github/workflows/character-preview.yml'
 permissions:
   contents: read
@@ -29,9 +30,9 @@ jobs:
         run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/test_joint_poses.py -- --rigged OXYGEN_Forge/rigged
       - name: Render preview
         run: |
-          mkdir -p /tmp/oxygen_frames
-          blender -b -t 2 --python-exit-code 1 -P tools/character_preview.py
-          ffmpeg -y -framerate 1 -i /tmp/oxygen_frames/%03d.png -vf "fps=24,format=yuv420p" -c:v libx264 -movflags +faststart character-preview.mp4
+          blender -b -t 2 --python-exit-code 1 -P render_all_preview.py
+          test "$(find preview -name '*.png' | wc -l)" -eq 70
+          ffmpeg -y -framerate 7/3 -i preview/%03d.png -vf "fps=24,format=yuv420p" -c:v libx264 -movflags +faststart character-preview.mp4
           ffprobe -v error -show_entries format=duration -of default=nw=1 character-preview.mp4
       - uses: actions/upload-artifact@v4
         if: always()
