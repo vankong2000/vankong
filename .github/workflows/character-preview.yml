@@ -1,0 +1,43 @@
+name: Character preview video
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/character_preview.py'
+      - '.github/workflows/character-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy python3-scipy python3-pil python3-yaml python3-requests ffmpeg unzip
+          blender -b --python-exit-code 1 --python-expr 'import numpy'
+      - name: Unpack and validate
+        run: |
+          cat OXYGEN_Forge_Character_Studio_v2.zip.part* > source.zip
+          unzip -q -o source.zip
+          python3 OXYGEN_Forge/characters/validate_library.py
+      - name: Build rigs
+        run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/build_blender_rigs.py -- --assets assets --out rigged
+      - name: Test joints
+        run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/test_joint_poses.py -- --rigged OXYGEN_Forge/rigged
+      - name: Render preview
+        run: |
+          mkdir -p /tmp/oxygen_frames
+          blender -b -t 2 --python-exit-code 1 -P tools/character_preview.py
+          ffmpeg -y -framerate 1 -i /tmp/oxygen_frames/%03d.png -vf "fps=24,format=yuv420p" -c:v libx264 -movflags +faststart character-preview.mp4
+          ffprobe -v error -show_entries format=duration -of default=nw=1 character-preview.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: character-preview
+          path: |
+            character-preview.mp4
+            OXYGEN_Forge/joint_qc.json
+          if-no-files-found: error
