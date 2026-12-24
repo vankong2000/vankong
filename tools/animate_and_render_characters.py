@@ -94,6 +94,11 @@ for role_index, role in enumerate(ROLES):
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = 8
+    # Ubuntu Blender package is built without OpenImageDenoiser (OIDN).
+    # Disable denoising explicitly so Cycles renders work on the CI runner.
+    scene.cycles.use_denoising = False
+    for layer in scene.view_layers:
+        layer.cycles.use_denoising = False
     scene.render.resolution_x, scene.render.resolution_y = WIDTH, HEIGHT
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
