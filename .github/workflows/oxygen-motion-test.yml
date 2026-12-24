@@ -1,0 +1,32 @@
+name: OXYGEN motion test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/oxygen_motion_test.py'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y blender ffmpeg unzip
+      - name: Render
+        run: |
+          mkdir library_source
+          unzip -q 'OXYGEN_Forge_Character_Library (1).zip' -d library_source
+          blender -b -t 4 --python-exit-code 1 -P tools/oxygen_motion_test.py > motion.log 2>&1 || { tail -80 motion.log; exit 1; }
+          test "$(find motion_frames -name 'frame_*.png' | wc -l)" -eq 360
+          ffmpeg -y -framerate 12 -i motion_frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart oxygen-motion-test.mp4
+          ffprobe -v error -show_entries format=duration -of default=nw=1 oxygen-motion-test.mp4 | tee qc.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oxygen-motion-test
+          path: |
+            oxygen-motion-test.mp4
+            motion.log
+            qc.txt
