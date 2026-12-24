@@ -16,7 +16,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender python3-numpy python3-scipy python3-pil python3-yaml python3-requests ffmpeg unzip zip
+          sudo apt-get install -y blender python3-numpy python3-scipy python3-pil python3-yaml python3-requests ffmpeg unzip zip xvfb xauth libgl1-mesa-dri
           blender --version
           blender -b -t 2 --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
       - name: Unpack source
@@ -31,9 +31,16 @@ jobs:
         run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/test_joint_poses.py -- --rigged OXYGEN_Forge/rigged
       - name: Render character preview
         run: |
-          blender -b -t 4 --python-exit-code 1 -P preview_characters.py > preview-render.log 2>&1 || { tail -n 60 preview-render.log; exit 1; }
+          mkdir -p character_preview
+          xvfb-run -a blender -b -t 4 --python-exit-code 1 -P preview_characters.py > preview-render.log 2>&1 || { tail -n 100 preview-render.log; exit 1; } > preview-render.log 2>&1 || { tail -n 60 preview-render.log; exit 1; }
           ffmpeg -y -framerate 1 -i character_preview/frame_%03d.png -vf "fps=24,format=yuv420p" -c:v libx264 -movflags +faststart character-preview.mp4
           ffprobe -v error -show_entries format=duration -of default=nw=1 character-preview.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-render-log
+          path: preview-render.log
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
