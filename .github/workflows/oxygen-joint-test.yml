@@ -16,7 +16,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
           blender --version
       - name: Unpack source
         run: |
@@ -27,12 +27,12 @@ jobs:
       - name: Build rigs and GLB
         run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/build_blender_rigs.py -- --assets assets --out rigged
       - name: Test joint poses and GLB
-        run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/test_joint_poses.py -- --rigged rigged
+        run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/test_joint_poses.py -- --rigged OXYGEN_Forge/rigged
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: oxygen-rigs-and-qc
           path: |
-            rigged/
-            joint_qc.json
+            OXYGEN_Forge/rigged/
+            OXYGEN_Forge/joint_qc.json
           if-no-files-found: error
