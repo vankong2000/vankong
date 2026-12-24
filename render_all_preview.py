@@ -1,6 +1,6 @@
 import bpy, glob, os
 from mathutils import Vector
-files=sorted(glob.glob('rigged/*.blend'))
+files=sorted(glob.glob('OXYGEN_Forge/rigged/*.blend'))
 assert len(files)==70, len(files)
 os.makedirs('preview',exist_ok=True)
 for i,f in enumerate(files):
