@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'OXYGEN_Forge_Character_Studio_v2.zip.part*'
+      - 'preview_characters.py'
       - '.github/workflows/oxygen-joint-test.yml'
 permissions:
   contents: read
@@ -46,6 +47,12 @@ jobs:
         with:
           name: preview-render-log
           path: preview-render.log
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-log
+          path: preview.log
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
