@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'OXYGEN_Forge_Character_Studio_v2.zip'
+      - 'OXYGEN_Forge_Character_Studio_v2.zip.part*'
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
           blender --version
       - name: Unpack source
         run: |
-          test -f OXYGEN_Forge_Character_Studio_v2.zip
+          cat OXYGEN_Forge_Character_Studio_v2.zip.part* > OXYGEN_Forge_Character_Studio_v2.zip
           unzip -q -o OXYGEN_Forge_Character_Studio_v2.zip
       - name: Validate source
         run: python3 OXYGEN_Forge/characters/validate_library.py
