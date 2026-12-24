@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'OXYGEN_Forge_Character_Studio_v2.zip.part*'
+      - '.github/workflows/oxygen-joint-test.yml'
 permissions:
   contents: read
 jobs:
