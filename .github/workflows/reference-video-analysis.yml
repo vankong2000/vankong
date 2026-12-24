@@ -1,0 +1,42 @@
+name: Reference video visual analysis
+on:
+  push:
+    paths:
+      - '.github/workflows/reference-video-analysis.yml'
+      - 'فيديو مرجعي1.mp4'
+      - 'فيديو مرجعي2.mp4'
+      - 'فيديو مرجعي3.mp4'
+permissions:
+  contents: read
+jobs:
+  inspect-reference-videos:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Extract metadata and contact sheets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reference-analysis
+          for n in 1 2 3; do
+            f="فيديو مرجعي${n}.mp4"
+            test -s "$f"
+            ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of json "$f" > "reference-analysis/reference-${n}-metadata.json"
+            duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
+            # Sample 16 evenly spaced moments and make one labelled contact sheet per reference.
+            interval=$(awk -v d="$duration" 'BEGIN { printf "%.6f", d/16 }')
+            ffmpeg -hide_banner -loglevel error -y -i "$f" -vf "fps=1/$interval,scale=480:-1,tile=4x4" -frames:v 1 "reference-analysis/reference-${n}-contact.jpg"
+            test -s "reference-analysis/reference-${n}-contact.jpg"
+          done
+          cat reference-analysis/*metadata.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-video-contact-sheets
+          path: reference-analysis/
+          if-no-files-found: error
