@@ -61,5 +61,10 @@ for j, file in enumerate(selected_files):
         cam.location=center+Vector((math.sin(angle)*size*3,-math.cos(angle)*size*3,size*.6))
         cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
         scene.render.filepath=os.path.join(out,'frame_%03d.png'%(j*5+k))
-        print('RENDER_FRAME', j*5+k, 'CHARACTER', os.path.basename(file), flush=True)\n        bpy.ops.render.render(write_still=True)
-expected=min(len(files),6)*5\nactual=len(glob.glob(os.path.join(out,'frame_*.png')))\nif actual != expected:\n    raise RuntimeError('Expected %d preview frames, found %d' % (expected, actual))\nprint('PREVIEW_COMPLETE', actual)
+        print('RENDER_FRAME', j*5+k, 'CHARACTER', os.path.basename(file), flush=True)
+        bpy.ops.render.render(write_still=True)
+expected=min(len(files),6)*5
+actual=len(glob.glob(os.path.join(out,'frame_*.png')))
+if actual != expected:
+    raise RuntimeError('Expected %d preview frames, found %d' % (expected, actual))
+print('PREVIEW_COMPLETE', actual)
