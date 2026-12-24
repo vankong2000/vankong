@@ -5,7 +5,13 @@ if not files: raise RuntimeError("No GLB files")
 out=os.path.abspath("character_preview")
 os.makedirs(out,exist_ok=True)
 scene=bpy.context.scene
-scene.render.engine='BLENDER_WORKBENCH'
+scene.render.engine='CYCLES'
+scene.cycles.device='CPU'
+scene.cycles.samples=8
+scene.world.color=(0.35,0.35,0.35)
+if scene.world.use_nodes:
+    bg=scene.world.node_tree.nodes.get('Background')
+    if bg: bg.inputs['Strength'].default_value=0.8
 scene.display.shading.light='STUDIO'
 scene.display.shading.color_type='MATERIAL'
 scene.display.shading.show_shadows=True
@@ -32,6 +38,11 @@ for j, file in enumerate(files[:6]):
     cam.data.ortho_scale=size*1.35
     cam.data.clip_end=max(1000,size*20)
     scene.camera=cam
+    bpy.ops.object.light_add(type='AREA',location=center+Vector((size,-size,size*2)))
+    light=bpy.context.object
+    light.data.energy=1000*size*size
+    light.data.size=size*2
+    light.rotation_euler=(center-light.location).to_track_quat('-Z','Y').to_euler()
     for k in range(5):
         angle=(k-2)*0.18
         cam.location=center+Vector((math.sin(angle)*size*3,-math.cos(angle)*size*3,size*.6))
