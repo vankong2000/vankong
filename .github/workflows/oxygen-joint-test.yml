@@ -35,7 +35,8 @@ jobs:
           set -euo pipefail
           mkdir -p character_preview
           mkdir -p character_preview
-          blender -b -t 4 --python-exit-code 1 -P preview_characters.py > preview-render.log 2>&1 || { tail -c 6000 preview-render.log; exit 1; } > preview-render.log 2>&1 || { tail -80 preview-render.log; exit 1; }
+          set -o pipefail
+          blender -b -t 4 --python-exit-code 1 -P preview_characters.py 2>&1 | tee preview-render.log > preview-render.log 2>&1 || { tail -c 6000 preview-render.log; exit 1; } > preview-render.log 2>&1 || { tail -80 preview-render.log; exit 1; }
           ffmpeg -y -start_number 0 -framerate 1 -i character_preview/frame_%03d.png -vf "fps=24,format=yuv420p" -c:v libx264 -movflags +faststart character-preview.mp4
           ffprobe -v error -show_entries format=duration -of default=nw=1 character-preview.mp4
       - uses: actions/upload-artifact@v4
@@ -48,7 +49,9 @@ jobs:
         if: always()
         with:
           name: character-preview-video
-          path: character-preview.mp4
+          path: |
+            character-preview.mp4
+            preview-render.log
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
