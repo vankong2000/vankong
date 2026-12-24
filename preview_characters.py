@@ -69,12 +69,12 @@ for j, file in enumerate(selected_files):
         light.data.shape = "DISK"
         light.data.size = light_size_factor * size
         light.rotation_euler = (center - light.location).to_track_quat("-Z", "Y").to_euler()
-    add_area("Studio_Key", (1.4, -1.8, 2.2), 1150, 1.6)
-    add_area("Studio_Fill", (-1.8, -0.7, 0.9), 520, 2.0)
-    add_area("Studio_Rim", (0.2, 1.8, 1.8), 900, 1.3)
+    add_area("Studio_Key", (1.4, -1.8, 2.2), 360, 1.6)
+    add_area("Studio_Fill", (-1.8, -0.7, 0.9), 160, 2.0)
+    add_area("Studio_Rim", (0.2, 1.8, 1.8), 280, 1.3)
     for k in range(5):
         angle = (k - 2) * 0.22
-        cam.location = center + Vector((math.sin(angle) * size * 2.9, -math.cos(angle) * size * 2.9, height * 0.12))
+        cam.location = center + Vector((math.sin(angle) * size * 2.9, math.cos(angle) * size * 2.9, height * 0.12))
         cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = os.path.join(out, "frame_%03d.png" % (j * 5 + k))
         print("RENDER_FRAME", j * 5 + k, "CHARACTER", os.path.basename(file), flush=True)
