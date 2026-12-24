@@ -6,6 +6,7 @@ on:
       - 'OXYGEN_Forge_Character_Studio_v2.zip.part*'
       - 'tools/finish_character_library.py'
       - 'tools/character_qc.py'
+      - 'tools/animate_and_render_characters.py'
       - 'preview_characters.py'
       - '.github/workflows/oxygen-joint-test.yml'
 permissions:
@@ -36,6 +37,18 @@ jobs:
         run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/test_joint_poses.py -- --rigged OXYGEN_Forge/rigged
       - name: Run strict character, hand, material and GLB QC
         run: blender -b -t 2 --python-exit-code 1 -P tools/character_qc.py -- --rigged OXYGEN_Forge/rigged
+      - name: Render real character motion and deformation test
+        run: |
+          set -euo pipefail
+          blender -b -t 4 --python-exit-code 1 -P tools/animate_and_render_characters.py > motion-render.log 2>&1 || { tail -c 16000 motion-render.log; exit 1; }
+          FRAMES=$(find motion_preview -maxdepth 1 -type f -name 'frame_*.png' | wc -l)
+          test "$FRAMES" -eq 360
+          ffmpeg -y -framerate 12 -start_number 1 -i motion_preview/frame_%04d.png -vf "fps=24,format=yuv420p" -c:v libx264 -crf 18 -preset medium -movflags +faststart character-motion-test.mp4
+          test -s character-motion-test.mp4
+          DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 character-motion-test.mp4)
+          echo "MOTION_VIDEO_DURATION_SECONDS=$DURATION"
+          awk -v d="$DURATION" 'BEGIN { if (d < 29.9 || d > 30.1) exit 1 }'
+          python3 -c "import json; d=json.load(open('OXYGEN_Forge/motion_deformation_qc.json')); assert d['passed_roles']==6 and d['rendered_frames']==360 and all(x['max_vertex_displacement']>1e-4 and x['changed_vertices']>=10 for x in d['roles']); print('MOTION_DEFORMATION_QC_PASS', d['passed_roles'])"
       - name: Render finished character preview
         run: |
           set -euo pipefail
@@ -57,6 +70,15 @@ jobs:
           path: |
             character-preview.mp4
             preview-render.log
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: character-motion-test
+          path: |
+            character-motion-test.mp4
+            motion-render.log
+            OXYGEN_Forge/motion_deformation_qc.json
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
