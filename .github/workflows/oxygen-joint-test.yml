@@ -8,6 +8,8 @@ on:
       - 'tools/character_qc.py'
       - 'tools/animate_and_render_characters.py'
       - 'preview_characters.py'
+      - 'OXYGEN_Forge/reference_character_style.json'
+      - 'OXYGEN_Forge/reference_character_style_analysis.md'
       - '.github/workflows/oxygen-joint-test.yml'
 permissions:
   contents: read
@@ -17,6 +19,25 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - name: Validate reference-driven character style contract
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("OXYGEN_Forge/reference_character_style.json")
+          d = json.loads(p.read_text(encoding="utf-8"))
+          assert d["schema_version"] == 1
+          identity = d["identity_constraints"]
+          assert identity["body_color"] == "cyan"
+          assert identity["preserve_project_hair_designs"] is True
+          assert identity["preserve_distinct_project_clothing_and_palettes"] is True
+          assert identity["do_not_copy_reference_character_colors"] is True
+          assert d["acceptance"]["character_count"] == 70
+          assert d["acceptance"]["require_evaluated_mesh_deformation_qc"] is True
+          assert d["acceptance"]["qc_failures_are_fatal"] is True
+          assert len(d["source_videos"]) == 3
+          print("REFERENCE_STYLE_CONTRACT_PASS")
+          PY
       - name: Install Blender
         run: |
           sudo apt-get update
