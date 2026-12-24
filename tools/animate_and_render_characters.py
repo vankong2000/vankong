@@ -127,7 +127,7 @@ for role_index, role in enumerate(ROLES):
     mat.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value = 0.9
     floor.data.materials.append(mat)
 
-    bpy.ops.object.camera_add(location=center + Vector((size * 2.8, -size * 3.5, dims.z * 0.18)))
+    bpy.ops.object.camera_add(location=center + Vector((size * 2.8, size * 3.5, dims.z * 0.18)))
     cam = bpy.context.object
     cam.name = "Motion_Test_Camera"
     cam.data.type = "ORTHO"
@@ -137,9 +137,9 @@ for role_index, role in enumerate(ROLES):
     scene.camera = cam
 
     for name, offset, power, radius in (
-        ("Key", (1.4, -2.0, 2.3), 1000, 1.5),
-        ("Fill", (-1.8, -0.8, 1.0), 450, 2.0),
-        ("Rim", (0.2, 1.8, 1.8), 750, 1.3)):
+        ("Key", (1.4, -2.0, 2.3), 320, 1.5),
+        ("Fill", (-1.8, -0.8, 1.0), 140, 2.0),
+        ("Rim", (0.2, 1.8, 1.8), 240, 1.3)):
         bpy.ops.object.light_add(type="AREA", location=center + Vector(offset) * size)
         light = bpy.context.object
         light.name = "Motion_" + name
