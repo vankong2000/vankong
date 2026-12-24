@@ -1,0 +1,38 @@
+name: Claude library Blender preview
+on:
+  push:
+    paths:
+      - '.github/workflows/claude-library-preview.yml'
+      - 'tools/claude_library_preview.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: sudo apt-get update && sudo apt-get install -y blender ffmpeg unzip
+      - name: Extract supplied library
+        run: |
+          mkdir library_source
+          unzip -q 'OXYGEN_Forge_Character_Library (1).zip' -d library_source
+      - name: Render library in Blender
+        run: |
+          blender -b -t 4 --python-exit-code 1 -P tools/claude_library_preview.py > blender-preview.log 2>&1 || { tail -100 blender-preview.log; exit 1; }
+          test -s library_count.txt
+          count=$(cat library_count.txt)
+          test "$(find library_frames -name 'frame_*.png' | wc -l)" -eq "$((count * 2))"
+          ffmpeg -y -framerate 1 -i library_frames/frame_%03d.png -vf 'fps=24,format=yuv420p' -c:v libx264 -crf 18 -movflags +faststart claude-library-blender.mp4
+          ffprobe -v error -show_entries format=duration -of default=nw=1 claude-library-blender.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: claude-library-blender
+          path: |
+            claude-library-blender.mp4
+            blender-preview.log
+            library_count.txt
+          if-no-files-found: warn
