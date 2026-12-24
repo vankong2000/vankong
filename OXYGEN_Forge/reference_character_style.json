@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "source_videos": [
+    "فيديو مرجعي1.mp4",
+    "فيديو مرجعي2.mp4",
+    "فيديو مرجعي3.mp4"
+  ],
+  "identity_constraints": {
+    "body_color": "cyan",
+    "preserve_project_hair_designs": true,
+    "preserve_distinct_project_clothing_and_palettes": true,
+    "do_not_copy_reference_character_colors": true,
+    "do_not_clone_reference_characters": true
+  },
+  "visual_targets": {
+    "construction": "stylized_3d_with_bold_graphic_contours",
+    "silhouette": [
+      "large_smooth_oval_head",
+      "compact_torso",
+      "short_to_medium_limbs",
+      "readable_oversized_hands_and_feet"
+    ],
+    "face": [
+      "dark_expressive_brows",
+      "simple_large_eyes",
+      "minimal_mouth",
+      "readable_expression_at_wide_and_close_shots"
+    ],
+    "hands": [
+      "distinct_palm",
+      "five_separated_fingers",
+      "opposable_thumb",
+      "articulated_wrist"
+    ],
+    "wardrobe": [
+      "hoodies",
+      "jackets",
+      "shirts",
+      "trousers",
+      "uniforms",
+      "sports_kits",
+      "coats",
+      "visible_cuffs_seams_pockets_and_role_details"
+    ],
+    "hair_headwear": [
+      "short_hair",
+      "long_hair_shapes",
+      "buns",
+      "caps",
+      "hats",
+      "helmets",
+      "headphones"
+    ],
+    "animation": [
+      "walk",
+      "run",
+      "sit",
+      "gesture",
+      "sports_action",
+      "prop_interaction"
+    ],
+    "rendering": [
+      "smooth_rounded_surfaces",
+      "soft_key_fill_rim",
+      "contact_shadows",
+      "clean_material_separation",
+      "dark_contour_accents"
+    ]
+  },
+  "environments": [
+    "school",
+    "classroom",
+    "gym",
+    "home",
+    "bedroom",
+    "supermarket",
+    "street",
+    "village_square",
+    "park",
+    "sports_field",
+    "cafe",
+    "restaurant",
+    "public_transport",
+    "pharmacy",
+    "studio",
+    "event_space"
+  ],
+  "prop_categories": [
+    "sports_equipment",
+    "tables_and_chairs",
+    "school_materials",
+    "shop_shelves_and_products",
+    "phones_and_tablets",
+    "screens",
+    "headphones",
+    "signage",
+    "transport_fixtures",
+    "handheld_everyday_objects"
+  ],
+  "acceptance": {
+    "character_count": 70,
+    "require_rendered_turnarounds": true,
+    "require_evaluated_mesh_deformation_qc": true,
+    "require_hand_closeup_test": true,
+    "require_front_side_three_quarter_review": true,
+    "require_visual_review_in_addition_to_structural_qc": true,
+    "qc_failures_are_fatal": true
+  }
+}
