@@ -34,11 +34,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p character_preview
-          mkdir -p character_preview
-          set -o pipefail
-          blender -b -t 4 --python-exit-code 1 -P preview_characters.py > preview-render.log 2>&1 || { tail -c 6000 preview-render.log; exit 1; }
-          ffmpeg -y -start_number 0 -framerate 1 -i character_preview/frame_%03d.png -vf "fps=24,format=yuv420p" -c:v libx264 -movflags +faststart character-preview.mp4
-          ffprobe -v error -show_entries format=duration -of default=nw=1 character-preview.mp4
+          blender -b -t 4 --python-exit-code 1 -P preview_characters.py > preview-render.log 2>&1 || { tail -c 10000 preview-render.log; exit 1; }
+          GLB_COUNT=$(find OXYGEN_Forge/rigged -type f -name '*.glb' | wc -l)
+          test "$GLB_COUNT" -gt 0
+          CHARACTER_COUNT=$(( GLB_COUNT < 6 ? GLB_COUNT : 6 ))
+          EXPECTED_FRAMES=$(( CHARACTER_COUNT * 5 ))
+          ACTUAL_FRAMES=$(find character_preview -maxdepth 1 -type f -name 'frame_*.png' | wc -l)
+          test "$ACTUAL_FRAMES" -eq "$EXPECTED_FRAMES"
+          ffmpeg -y -framerate 1 -start_number 0 -i character_preview/frame_%03d.png -vf "fps=24,format=yuv420p" -c:v libx264 -movflags +faststart character-preview.mp4
+          test -s character-preview.mp4
+          DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 character-preview.mp4)
+          echo "PREVIEW_VIDEO_DURATION_SECONDS=$DURATION"
+          awk -v d="$DURATION" 'BEGIN { if (d < 29.9 || d > 30.1) exit 1 }'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
