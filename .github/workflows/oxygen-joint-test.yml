@@ -33,7 +33,8 @@ jobs:
       - name: Render character preview
         run: |
           mkdir -p character_preview
-          xvfb-run -a blender -b -t 4 --python-exit-code 1 -P preview_characters.py > preview-render.log 2>&1 || { tail -n 100 preview-render.log; exit 1; } > preview-render.log 2>&1 || { tail -n 60 preview-render.log; exit 1; }
+          xvfb-run -a set -o pipefail
+          blender -b -t 4 --python-exit-code 1 -P preview_characters.py > preview-render.log 2>&1 || { tail -80 preview-render.log; exit 1; } > preview-render.log 2>&1 || { tail -n 100 preview-render.log; exit 1; } > preview-render.log 2>&1 || { tail -n 60 preview-render.log; exit 1; }
           ffmpeg -y -framerate 1 -i character_preview/frame_%03d.png -vf "fps=24,format=yuv420p" -c:v libx264 -movflags +faststart character-preview.mp4
           ffprobe -v error -show_entries format=duration -of default=nw=1 character-preview.mp4
       - uses: actions/upload-artifact@v4
@@ -53,6 +54,12 @@ jobs:
         with:
           name: preview-log
           path: preview.log
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-render-log
+          path: preview-render.log
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
