@@ -16,8 +16,9 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender python3-numpy
+          sudo apt-get install -y blender python3-numpy python3-numpy
           blender --version
+          blender -b -t 2 --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
       - name: Unpack source
         run: |
           cat OXYGEN_Forge_Character_Studio_v2.zip.part* > OXYGEN_Forge_Character_Studio_v2.zip
