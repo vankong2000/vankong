@@ -7,7 +7,11 @@ os.makedirs(out,exist_ok=True)
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
 scene.cycles.device='CPU'
-scene.cycles.samples=8
+scene.cycles.samples=16
+# Ubuntu Blender package lacks OpenImageDenoiser.
+scene.cycles.use_denoising=False
+for layer in scene.view_layers:
+    layer.cycles.use_denoising=False
 scene.world.color=(0.35,0.35,0.35)
 if scene.world.use_nodes:
     bg=scene.world.node_tree.nodes.get('Background')
