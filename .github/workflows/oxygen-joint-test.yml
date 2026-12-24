@@ -1,0 +1,37 @@
+name: OXYGEN joint test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'OXYGEN_Forge/**'
+      - '.github/workflows/oxygen-joint-test.yml'
+permissions:
+  contents: read
+jobs:
+  joint-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Check source assets
+        run: |
+          test -f OXYGEN_Forge/characters/build_blender_rigs.py
+          test -d OXYGEN_Forge/assets
+          python3 OXYGEN_Forge/characters/validate_library.py
+      - name: Build rigs and GLB
+        run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/build_blender_rigs.py -- --assets OXYGEN_Forge/assets --out rigged
+      - name: Test joint poses and GLB
+        run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/test_joint_poses.py -- --rigged rigged
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oxygen-rigs-and-qc
+          path: |
+            rigged/
+            joint_qc.json
+          if-no-files-found: warn
