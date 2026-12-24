@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'OXYGEN_Forge_Character_Studio_v2.zip.part*'
+      - 'tools/finish_character_library.py'
+      - 'tools/character_qc.py'
       - 'preview_characters.py'
       - '.github/workflows/oxygen-joint-test.yml'
 permissions:
@@ -28,20 +30,22 @@ jobs:
         run: python3 OXYGEN_Forge/characters/validate_library.py
       - name: Build rigs and GLB
         run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/build_blender_rigs.py -- --assets assets --out rigged
-      - name: Test joint poses and GLB
+      - name: Apply cyan character finish and unique outfit palettes
+        run: blender -b -t 2 --python-exit-code 1 -P tools/finish_character_library.py -- --rigged OXYGEN_Forge/rigged
+      - name: Run joint pose smoke tests
         run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/test_joint_poses.py -- --rigged OXYGEN_Forge/rigged
-      - name: Render character preview
+      - name: Run strict character, hand, material and GLB QC
+        run: blender -b -t 2 --python-exit-code 1 -P tools/character_qc.py -- --rigged OXYGEN_Forge/rigged
+      - name: Render finished character preview
         run: |
           set -euo pipefail
           mkdir -p character_preview
-          blender -b -t 4 --python-exit-code 1 -P preview_characters.py > preview-render.log 2>&1 || { tail -c 10000 preview-render.log; exit 1; }
+          blender -b -t 4 --python-exit-code 1 -P preview_characters.py > preview-render.log 2>&1 || { tail -c 12000 preview-render.log; exit 1; }
           GLB_COUNT=$(find OXYGEN_Forge/rigged -type f -name '*.glb' | wc -l)
-          test "$GLB_COUNT" -gt 0
-          CHARACTER_COUNT=$(( GLB_COUNT < 6 ? GLB_COUNT : 6 ))
-          EXPECTED_FRAMES=$(( CHARACTER_COUNT * 5 ))
+          test "$GLB_COUNT" -eq 70
           ACTUAL_FRAMES=$(find character_preview -maxdepth 1 -type f -name 'frame_*.png' | wc -l)
-          test "$ACTUAL_FRAMES" -eq "$EXPECTED_FRAMES"
-          ffmpeg -y -framerate 1 -start_number 0 -i character_preview/frame_%03d.png -vf "fps=24,format=yuv420p" -c:v libx264 -movflags +faststart character-preview.mp4
+          test "$ACTUAL_FRAMES" -eq 30
+          ffmpeg -y -framerate 1 -start_number 0 -i character_preview/frame_%03d.png -vf "fps=24,format=yuv420p" -c:v libx264 -crf 18 -preset medium -movflags +faststart character-preview.mp4
           test -s character-preview.mp4
           DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 character-preview.mp4)
           echo "PREVIEW_VIDEO_DURATION_SECONDS=$DURATION"
@@ -61,4 +65,5 @@ jobs:
           path: |
             OXYGEN_Forge/rigged/
             OXYGEN_Forge/joint_qc.json
+            OXYGEN_Forge/character_finish_qc.json
           if-no-files-found: error
