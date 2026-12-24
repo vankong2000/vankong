@@ -9,7 +9,7 @@ out=pathlib.Path("library_frames"); out.mkdir(exist_ok=True)
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
 scene.cycles.samples=12
-scene.cycles.use_denoising=True
+scene.cycles.use_denoising=False
 scene.render.resolution_x=480; scene.render.resolution_y=640; scene.render.resolution_percentage=100
 scene.world.color=(0.12,0.12,0.12)
 def aim(obj, point):
