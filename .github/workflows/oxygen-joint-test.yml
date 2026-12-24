@@ -3,8 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'OXYGEN_Forge/**'
-      - '.github/workflows/oxygen-joint-test.yml'
+      - 'OXYGEN_Forge_Character_Studio_v2.zip'
 permissions:
   contents: read
 jobs:
@@ -18,11 +17,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender
           blender --version
-      - name: Check source assets
+      - name: Unpack source
         run: |
-          test -f OXYGEN_Forge/characters/build_blender_rigs.py
-          test -d OXYGEN_Forge/assets
-          python3 OXYGEN_Forge/characters/validate_library.py
+          test -f OXYGEN_Forge_Character_Studio_v2.zip
+          unzip -q -o OXYGEN_Forge_Character_Studio_v2.zip
+      - name: Validate source
+        run: python3 OXYGEN_Forge/characters/validate_library.py
       - name: Build rigs and GLB
         run: blender -b -t 2 --python-exit-code 1 -P OXYGEN_Forge/characters/build_blender_rigs.py -- --assets OXYGEN_Forge/assets --out rigged
       - name: Test joint poses and GLB
