@@ -59,3 +59,5 @@ for f in (1,120,240,360):
  cam.location=(1.1*math.sin(f/120),-7,2.5); aim(cam,(0,0,1)); cam.keyframe_insert(data_path='location',frame=f); cam.keyframe_insert(data_path='rotation_euler',frame=f)
 for f in range(1,361):
  scene.frame_set(f); scene.render.filepath=str(out/('frame_%04d.png'%f)); bpy.ops.render.render(write_still=True)
+
+# Trigger motion test after workflow registration.
