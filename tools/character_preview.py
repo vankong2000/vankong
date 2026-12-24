@@ -21,5 +21,8 @@ for i,f in enumerate(files[:3]):
  s.render.image_settings.file_format='PNG'
  for frame in range(10):
   s.frame_set(frame+1)
+  angle=2*math.pi*frame/10
+  cam.location=c+Vector((2.5*math.sin(angle),-2.5*math.cos(angle),0.8))*d
+  cam.rotation_euler=(c-cam.location).to_track_quat('-Z','Y').to_euler()
   s.render.filepath=f"/tmp/oxygen_frames/{i*10+frame:03d}.png"
   bpy.ops.render.render(write_still=True)
