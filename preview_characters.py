@@ -5,13 +5,21 @@ if not files: raise RuntimeError("No GLB files")
 out=os.path.abspath("character_preview")
 os.makedirs(out,exist_ok=True)
 scene=bpy.context.scene
-scene.render.engine='CYCLES'
-scene.cycles.device='CPU'
-scene.cycles.samples=16
-# Ubuntu Blender package lacks OpenImageDenoiser.
-scene.cycles.use_denoising=False
-for layer in scene.view_layers:
-    layer.cycles.use_denoising=False
+# Prefer Eevee for deterministic headless rendering: some Ubuntu Blender builds
+# ship Cycles without OpenImageDenoiser, which makes an otherwise valid render fail.
+engine_ids={item.identifier for item in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items}
+if 'BLENDER_EEVEE_NEXT' in engine_ids:
+    scene.render.engine='BLENDER_EEVEE_NEXT'
+elif 'BLENDER_EEVEE' in engine_ids:
+    scene.render.engine='BLENDER_EEVEE'
+else:
+    scene.render.engine='CYCLES'
+    scene.cycles.device='CPU'
+    scene.cycles.samples=16
+    scene.cycles.use_denoising=False
+    for layer in scene.view_layers:
+        layer.cycles.use_denoising=False
+print("PREVIEW_RENDER_ENGINE", scene.render.engine)
 scene.world.color=(0.35,0.35,0.35)
 if scene.world.use_nodes:
     bg=scene.world.node_tree.nodes.get('Background')
@@ -24,7 +32,8 @@ scene.render.resolution_x=640
 scene.render.resolution_y=360
 scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'
-for j, file in enumerate(files[:6]):
+selected_files=files[:6]
+for j, file in enumerate(selected_files):
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete(use_global=False)
     bpy.ops.import_scene.gltf(filepath=os.path.abspath(file))
@@ -52,5 +61,5 @@ for j, file in enumerate(files[:6]):
         cam.location=center+Vector((math.sin(angle)*size*3,-math.cos(angle)*size*3,size*.6))
         cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
         scene.render.filepath=os.path.join(out,'frame_%03d.png'%(j*5+k))
-        bpy.ops.render.render(write_still=True)
-print("PREVIEW_COMPLETE", min(len(files),6)*5)
+        print('RENDER_FRAME', j*5+k, 'CHARACTER', os.path.basename(file), flush=True)\n        bpy.ops.render.render(write_still=True)
+expected=min(len(files),6)*5\nactual=len(glob.glob(os.path.join(out,'frame_*.png')))\nif actual != expected:\n    raise RuntimeError('Expected %d preview frames, found %d' % (expected, actual))\nprint('PREVIEW_COMPLETE', actual)
