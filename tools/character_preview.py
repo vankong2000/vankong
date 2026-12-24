@@ -16,10 +16,10 @@ for i,f in enumerate(files[:3]):
  bpy.ops.object.light_add(type='AREA',location=c+Vector((1,-2,3))*d)
  bpy.context.object.data.energy=1500*d*d; bpy.context.object.data.shape='DISK'; bpy.context.object.data.size=2*d
  bpy.context.object.rotation_euler=(c-bpy.context.object.location).to_track_quat('-Z','Y').to_euler()
- s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.samples=8
+ s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.samples=4; s.cycles.use_denoising=True
  s.render.resolution_x=640; s.render.resolution_y=360; s.render.resolution_percentage=100
  s.render.image_settings.file_format='PNG'
  for frame in range(10):
   s.frame_set(frame+1)
-  s.render.filepath=f"/tmp/oxygen_frames/{i:02d}_{frame:02d}.png"
+  s.render.filepath=f"/tmp/oxygen_frames/{i*10+frame:03d}.png"
   bpy.ops.render.render(write_still=True)
